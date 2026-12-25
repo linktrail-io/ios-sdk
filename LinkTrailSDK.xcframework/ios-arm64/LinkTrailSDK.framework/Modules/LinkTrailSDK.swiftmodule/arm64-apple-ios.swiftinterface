@@ -42,7 +42,8 @@ public struct LinkTrailOptions : Swift.Sendable, Swift.Equatable {
   public let autoTrackInstall: Swift.Bool
   public let clickTokenSource: LinkTrailSDK.LinkTrailClickTokenSource
   public let requireConsent: Swift.Bool
-  public init(logEnabled: Swift.Bool = false, logLevel: LinkTrailSDK.LinkTrailLogLevel = .info, requestTimeout: Foundation.TimeInterval = 15, retryPolicy: LinkTrailSDK.LinkTrailRetryPolicy = .default, linkDomains: [Swift.String] = [], autoTrackInstall: Swift.Bool = true, clickTokenSource: LinkTrailSDK.LinkTrailClickTokenSource = .pasteButton, requireConsent: Swift.Bool = true)
+  public let autoTrackAppOpen: Swift.Bool
+  public init(logEnabled: Swift.Bool = false, logLevel: LinkTrailSDK.LinkTrailLogLevel = .info, requestTimeout: Foundation.TimeInterval = 15, retryPolicy: LinkTrailSDK.LinkTrailRetryPolicy = .default, linkDomains: [Swift.String] = [], autoTrackInstall: Swift.Bool = true, clickTokenSource: LinkTrailSDK.LinkTrailClickTokenSource = .pasteButton, requireConsent: Swift.Bool = true, autoTrackAppOpen: Swift.Bool = false)
   public static func == (lhs: LinkTrailSDK.LinkTrailOptions, rhs: LinkTrailSDK.LinkTrailOptions) -> Swift.Bool
 }
 public enum LinkTrailLogLevel : Swift.Int, Swift.Sendable, Swift.Comparable {
@@ -118,6 +119,18 @@ extension LinkTrailSDK.LinkTrail {
 }
 extension LinkTrailSDK.LinkTrail {
   public static func resetForTesting()
+}
+public enum LinkTrailEvents {
+  public static let signUp: Swift.String
+  public static let login: Swift.String
+  public static let tutorialComplete: Swift.String
+  public static let startTrial: Swift.String
+  public static let subscribe: Swift.String
+  public static let purchase: Swift.String
+  public static let addToCart: Swift.String
+  public static let beginCheckout: Swift.String
+  public static let search: Swift.String
+  public static let share: Swift.String
 }
 public struct LinkTrailAttribution : Swift.Sendable, Swift.Equatable, Swift.Codable {
   public let id: Swift.Int?

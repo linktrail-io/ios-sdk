@@ -5,6 +5,44 @@ This project adheres to [Semantic Versioning](https://semver.org).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
+### Added
+- **`lktr.cc` is a built-in link domain, next to `linktrail.io`.** New workspace subdomains are created
+  as `<label>.lktr.cc`; `handleDeepLink` claims `lktr.cc` and its subdomains under the same rules, with
+  no option to set. Existing `linktrail.io` links and `linkDomains` behave as before. On 0.1.0 or 0.2.0,
+  add `lktr.cc` to `linkDomains`, or upgrade; listing it on this version too is harmless. On 0.0.x,
+  upgrade: do not add `lktr.cc` alone to `linkDomains`, because there a non-empty list claims only the
+  hosts it names, so `linktrail.io` links would stop being handled. Your app's Associated Domains must
+  also list `applinks:<label>.lktr.cc`.
+- **`LinkTrailEvents`: recommended event name constants.** `signUp` (`sign_up`), `login`,
+  `tutorialComplete`, `startTrial`, `subscribe`, `purchase`, `addToCart`, `beginCheckout`, `search`,
+  `share`, to pass to `trackEvent(name:…)`. Guidance only: any other name still works, and there is
+  no new method, option or behaviour change. Same list as Android's `LinkTrailEvents`.
+- **`LinkTrailOptions(autoTrackAppOpen:)`, opt-in, default `false`.** Reports each launch and return
+  to the foreground to `POST /v1/events/app-open` so retention counts users who come back without a
+  link. At most one request per 15-minute UTC slot (the last
+  recorded slot is kept in the device-only state), only with consent and a device id, never queued,
+  never `onError`, independent of the install and deep-link delivery. Offline/408/429/5xx retry at the
+  next foreground; a 404 stops it for the rest of the process. A reconfigure or shutdown removes the
+  foreground observer. Off: no request, no observer, no new stored state. New DEBUG/INFO log lines in
+  `LOGS.md`, and `POST /v1/events/app-open` in the Request row.
+
+### Fixed
+- **Unsafe slugs are no longer claimed.** A link whose (decoded) slug is whitespace only (`%20`,
+  `%09`, `%E3%80%80`) or holds a control character (`%00`, `%0A`, `%7F`, `%C2%85`) is not a
+  LinkTrail link: `handleDeepLink` returns `false` (the async form throws `notALinkTrailURL`),
+  nothing is sent and `onError` is not called. Same rules as Android.
+- **A malformed field no longer fails a whole response.** An `id` that is not an integer (`"abc"`,
+  `3.7`, `true`, out of `Int32` range) is read as `nil`, and a numeric string (`"12"`) is accepted;
+  the rest of the install, open or event response is kept. An `id` under `install` is read too. A
+  deep link's string field that is a number or boolean is read as its text, and one that is an
+  object or array is dropped. `attributed` is still required. Same as Android.
+- **The iOS 16.1+ SKAdNetwork log line names the coarse value plainly.** `updateConversionValue`
+  logged `SKAdNetwork: updated conversion value 5 (SKAdNetworkCoarseConversionValue(_rawValue: low))`;
+  it now logs `… 5 (low)` (`medium`, `high`), as `LOGS.md` documents. Log text only: the value sent
+  to StoreKit is unchanged.
+
 ## [0.2.0] - 2026-11-12
 
 ### Added
