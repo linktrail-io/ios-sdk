@@ -49,13 +49,13 @@ In Xcode: **File → Add Package Dependencies…** → paste this repo's URL →
 `Package.swift`:
 
 ```swift
-.package(url: "https://github.com/linktrail-io/ios-sdk.git", from: "0.2.0")
+.package(url: "https://github.com/linktrail-io/ios-sdk.git", from: "0.3.0")
 ```
 
 ### CocoaPods
 
 ```ruby
-pod 'LinkTrailSDK', '~> 0.2.0'
+pod 'LinkTrailSDK', '~> 0.3.0'
 ```
 
 Then run `pod install` and open the generated `.xcworkspace`.
@@ -195,8 +195,8 @@ LinkTrail infra hosts the `apple-app-site-association` file for your link domain
 `handleDeepLink(_:)` claims a URL only when it is a LinkTrail link:
 
 1. the scheme is `https`;
-2. the host is `linktrail.io` or one of its subdomains (`kick.linktrail.io`), or a host you list in
-   `linkDomains`, or one of its subdomains;
+2. the host is `linktrail.io` or `lktr.cc`, or a subdomain of either (`kick.linktrail.io`,
+   `kick.lktr.cc`), or a host you list in `linkDomains`, or one of its subdomains;
 3. the path has a slug (`https://kick.linktrail.io/summer`, not `https://kick.linktrail.io/`).
 
 Anything else (`myapp://settings`, `mailto:`, OAuth callbacks, your website's Universal Links)
@@ -220,6 +220,20 @@ try? LinkTrail.configure(apiKey: "lt_live_…",
                          options: LinkTrailOptions(linkDomains: ["go.acme.com"]))
 ```
 
+**`lktr.cc` on older versions.** `lktr.cc` and its subdomains are built in from
+0.3.0. On 0.1.0 or 0.2.0, add `lktr.cc` to `linkDomains`, or upgrade:
+
+```swift
+try? LinkTrail.configure(apiKey: "lt_live_…",
+                         options: LinkTrailOptions(linkDomains: ["lktr.cc"]))   // 0.1.0 and 0.2.0 only
+```
+
+On 0.0.x, upgrade. Do not add `lktr.cc` alone to `linkDomains` there: on those versions a non-empty list
+claims only the hosts it names, so `linktrail.io` links would stop being handled.
+
+Listing `lktr.cc` on a newer version as well is harmless. As with any subdomain, your app's Associated
+Domains must also list the host: `applinks:<label>.lktr.cc`.
+
 Entries are normalised (`https://Go.Acme.com:443/x` → `go.acme.com`); a blank or invalid entry is
 ignored with a warning.
 
@@ -242,7 +256,7 @@ without one the demo still routes the simulator's links locally. Add
 ## Wrapper SDKs
 
 `LinkTrail.setSDKIdentifier(platform:version:)` is for the React Native and Flutter wrappers, so
-the `X-LinkTrail-SDK` header reports e.g. `flutter/0.1.1` instead of `ios/0.2.0`. Apps should not
+the `X-LinkTrail-SDK` header reports e.g. `flutter/0.1.1` instead of `ios/0.3.0`. Apps should not
 call it.
 
 ## License
