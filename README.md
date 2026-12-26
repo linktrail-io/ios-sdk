@@ -54,8 +54,13 @@ In Xcode: **File → Add Package Dependencies…** → paste this repo's URL →
 
 ### CocoaPods
 
+CocoaPods [stopped accepting new versions](https://blog.cocoapods.org/CocoaPods-Specs-Repo/) on
+2 December 2026, so 0.2.0 is the last version in its index and `pod 'LinkTrailSDK', '~> 0.3.0'` does
+not resolve. We recommend Swift Package Manager. To stay on CocoaPods, install from this GitHub
+repo's tag, and change the tag to upgrade:
+
 ```ruby
-pod 'LinkTrailSDK', '~> 0.3.0'
+pod 'LinkTrailSDK', :git => 'https://github.com/linktrail-io/ios-sdk.git', :tag => '0.3.0'
 ```
 
 Then run `pod install` and open the generated `.xcworkspace`.
